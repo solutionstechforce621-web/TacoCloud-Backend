@@ -20,6 +20,16 @@ public interface ProductoService {
     ProductoDTO updateWithNegocio(Long id, ProductoRequestDTO productoRequestDTO, Long negocioId);
     Page<ProductoDTO> searchByNombreAndNegocioId(String nombre, Long negocioId, Pageable pageable);
     void deleteByIdAndNegocioId(Long id, Long negocioId);
+    // Metodos para inventario
+    ProductoDTO ajustarStock(Long productoId, int cantidad, Long negocioId);
+    ProductoDTO setStock(Long productoId, int nuevaCantidad, Long negocioId);
+    // Métodos de consulta de stock
+    Page<ProductoDTO> findProductosBajoStock(Long negocioId, Pageable pageable);
+    Page<ProductoDTO> findProductosSobreStock(Long negocioId, Pageable pageable);
+    boolean verificarStockSuficiente(Long productoId, int cantidadRequerida, Long negocioId);
+    // Método para obtener entidad
+
+    // Metodos de reportes
     byte[] generateProductosReportPdf(Long negocioId, String tipoReporte);
     byte[] generateProductosExcelReport(Long negocioId, String tipoReporte);
 }

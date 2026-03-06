@@ -31,4 +31,16 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
 
     Page<Producto> findByNegocioIdAndNombreContainingIgnoreCase(Long negocioId, String nombre, Pageable pageable);
     List<Producto> findByNegocioId(Long negocioId);
+
+    // Consultas de stock
+    @Query("SELECT p FROM Producto p WHERE p.negocio.id = :negocioId AND p.stock < p.stockMinimo")
+    Page<Producto> findByNegocioIdAndStockLessThanStockMinimo(@Param("negocioId") Long negocioId, Pageable pageable);
+
+    @Query("SELECT p FROM Producto p WHERE p.negocio.id = :negocioId AND p.stock > p.stockMaximo")
+    Page<Producto> findByNegocioIdAndStockGreaterThanStockMaximo(@Param("negocioId") Long negocioId, Pageable pageable);
+
+    // Productos con stock crítico (menos del 10% del mínimo)
+    @Query("SELECT p FROM Producto p WHERE p.negocio.id = :negocioId AND p.stock < (p.stockMinimo * 0.1)")
+    Page<Producto> findProductosStockCritico(@Param("negocioId") Long negocioId, Pageable pageable);
+    boolean existsByIdAndNegocioId(Long id, Long negocioId);
 }

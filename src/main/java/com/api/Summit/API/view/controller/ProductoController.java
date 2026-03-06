@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.*;
 public class ProductoController {
     private final ProductoService productoService;
 
-    // Listar productos por negocio (con paginación)
+    // Listar productos por negocio
     @GetMapping("/negocio/{negocioId}")
     public ResponseEntity<Page<ProductoDTO>> getProductosByNegocio(
             @PathVariable Long negocioId,
@@ -47,7 +47,7 @@ public class ProductoController {
         return ResponseEntity.ok(producto);
     }
 
-    // Crear nuevo producto en un negocio
+    // Crear nuevo producto
     @PostMapping("/negocio/{negocioId}")
     public ResponseEntity<ProductoDTO> createProducto(
             @Valid @RequestBody ProductoRequestDTO productoRequestDTO,
@@ -57,7 +57,7 @@ public class ProductoController {
         return ResponseEntity.ok(nuevoProducto);
     }
 
-    // Actualizar producto en un negocio
+    // Actualizar producto
     @PutMapping("/{id}/negocio/{negocioId}")
     public ResponseEntity<ProductoDTO> updateProducto(
             @PathVariable Long id,
@@ -68,7 +68,7 @@ public class ProductoController {
         return ResponseEntity.ok(productoActualizado);
     }
 
-    // Buscar productos por nombre en un negocio
+    // Buscar productos por nombre
     @GetMapping("/negocio/{negocioId}/buscar")
     public ResponseEntity<Page<ProductoDTO>> searchProductos(
             @PathVariable Long negocioId,
@@ -81,7 +81,64 @@ public class ProductoController {
         return ResponseEntity.ok(productos);
     }
 
-    // Eliminar producto de un negocio
+    // Ajustar stock (sumar/restar cantidad)
+    @PatchMapping("/{id}/ajustar-stock/negocio/{negocioId}")
+    public ResponseEntity<ProductoDTO> ajustarStock(
+            @PathVariable Long id,
+            @RequestParam int cantidad,
+            @PathVariable Long negocioId) {
+
+        ProductoDTO productoActualizado = productoService.ajustarStock(id, cantidad, negocioId);
+        return ResponseEntity.ok(productoActualizado);
+    }
+
+    // Establecer stock específico
+    @PatchMapping("/{id}/set-stock/negocio/{negocioId}")
+    public ResponseEntity<ProductoDTO> setStock(
+            @PathVariable Long id,
+            @RequestParam int cantidad,
+            @PathVariable Long negocioId) {
+
+        ProductoDTO productoActualizado = productoService.setStock(id, cantidad, negocioId);
+        return ResponseEntity.ok(productoActualizado);
+    }
+
+    // Obtener productos con bajo stock
+    @GetMapping("/negocio/{negocioId}/bajo-stock")
+    public ResponseEntity<Page<ProductoDTO>> getProductosBajoStock(
+            @PathVariable Long negocioId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+        Page<ProductoDTO> productos = productoService.findProductosBajoStock(negocioId, pageable);
+        return ResponseEntity.ok(productos);
+    }
+
+    // Obtener productos con sobre stock
+    @GetMapping("/negocio/{negocioId}/sobre-stock")
+    public ResponseEntity<Page<ProductoDTO>> getProductosSobreStock(
+            @PathVariable Long negocioId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+        Page<ProductoDTO> productos = productoService.findProductosSobreStock(negocioId, pageable);
+        return ResponseEntity.ok(productos);
+    }
+
+    // Verificar stock suficiente
+    @GetMapping("/{id}/verificar-stock/negocio/{negocioId}")
+    public ResponseEntity<ApiResponse<Boolean>> verificarStock(
+            @PathVariable Long id,
+            @RequestParam int cantidad,
+            @PathVariable Long negocioId) {
+
+        boolean stockSuficiente = productoService.verificarStockSuficiente(id, cantidad, negocioId);
+        return ResponseEntity.ok(ApiResponse.success(stockSuficiente, "Verificación de stock exitosa"));
+    }
+
+    // Eliminar producto
     @DeleteMapping("/{id}/negocio/{negocioId}")
     public ResponseEntity<ApiResponse<String>> deleteProducto(
             @PathVariable Long id,

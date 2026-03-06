@@ -14,6 +14,11 @@ public class ProductoDTO {
     private String nombre;
     private double precioUnitario;
     private double costo;
+    private int stock;
+    private int stockMinimo;
+    private int stockMaximo;
+    private boolean bajoStock;
+    private boolean sobreStock;
     private Long negocioId;
     private Set<CategoriaSimpleDTO> categorias; // Cambiado a CategoriaSimpleDTO
 }

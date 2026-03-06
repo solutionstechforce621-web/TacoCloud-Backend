@@ -1,4 +1,5 @@
 package com.api.Summit.API.reports.ticket.service;
+import com.api.Summit.API.config.app.PrinterConfig;
 import com.api.Summit.API.view.dto.DetallePedidoVentaDTO;
 import com.api.Summit.API.view.dto.PedidoVentaDTO;
 import com.github.anastaciocintra.escpos.EscPos;
@@ -14,12 +15,13 @@ import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class ThermalPrintService {
-
+    private final PrinterConfig printerConfig;
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
 
     /**
@@ -285,5 +287,60 @@ public class ThermalPrintService {
         } catch (Exception e) {
             throw new RuntimeException("Error al imprimir ticket de cliente: " + e.getMessage(), e);
         }
+    }
+
+
+    /**
+     * Obtiene la impresora predeterminada del sistema
+     */
+    public PrintService getDefaultPrintService() {
+        PrintService defaultPrintService = PrintServiceLookup.lookupDefaultPrintService();
+        if (defaultPrintService == null) {
+            throw new RuntimeException("No hay impresora predeterminada configurada en el sistema");
+        }
+        return defaultPrintService;
+    }
+
+    /**
+     * Encuentra el servicio de impresión por nombre o usa el predeterminado
+     */
+
+
+    /**
+     * Busca impresora por nombre
+     */
+    private PrintService findPrintServiceByName(String printerName) {
+        PrintService[] printServices = PrintServiceLookup.lookupPrintServices(null, null);
+
+        // Primero intenta coincidencia exacta
+        for (PrintService printService : printServices) {
+            if (printService.getName().equalsIgnoreCase(printerName)) {
+                return printService;
+            }
+        }
+
+        // Luego intenta coincidencia parcial
+        for (PrintService printService : printServices) {
+            if (printService.getName().toLowerCase().contains(printerName.toLowerCase())) {
+                return printService;
+            }
+        }
+
+        throw new RuntimeException("Impresora no encontrada: " + printerName +
+                ". Impresoras disponibles: " + Arrays.toString(
+                Arrays.stream(printServices).map(PrintService::getName).toArray()));
+    }
+
+    /**
+     * Método sobrecargado para usar impresora predeterminada
+     */
+    public void printKitchenTicket(PedidoVentaDTO pedido) {
+        String printerName = printerConfig.isUseDefault() ? "default" : printerConfig.getDefaultName();
+        printKitchenTicket(pedido, printerName);
+    }
+
+    public void printCustomerTicket(PedidoVentaDTO pedido) {
+        String printerName = printerConfig.isUseDefault() ? "default" : printerConfig.getDefaultName();
+        printCustomerTicket(pedido, printerName);
     }
 }

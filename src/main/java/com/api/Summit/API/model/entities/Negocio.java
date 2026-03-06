@@ -76,10 +76,6 @@ public class Negocio {
     @Builder.Default
     private Set<Caja> cajas = new HashSet<>();
 
-    @OneToMany(mappedBy = "negocio", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @Builder.Default
-    private Set<Inventario> inventarios = new HashSet<>();
-
     // Métodos helper para la relación bidireccional
     public void addUsuario(User usuario) {
         this.usuarios.add(usuario);

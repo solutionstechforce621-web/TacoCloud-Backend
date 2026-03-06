@@ -9,14 +9,17 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class InventarioDTO {
+public class ProveedorProductoDTO {
     private Long id;
+    private Long proveedorId;
+    private ProveedorSimpleDTO proveedor;
     private Long productoId;
-    private String productoNombre;
-    private int cantidad;
+    private ProductoSimpleDTO producto;
+    private double costoCompra;
+    private String moneda;
     private int cantidadMinima;
-    private int cantidadMaxima;
-    private Long negocioId;
+    private Integer leadTimeDias;
+    private boolean activo;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }
